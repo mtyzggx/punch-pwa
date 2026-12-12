@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="小签">
+<meta name="theme-color" content="#f7f3ee">
+<title>小签 · 工时</title>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="app">
+  <header class="top">
+    <div>
+      <p class="hello" id="hello">你好</p>
+      <h1 id="todayLabel">--</h1>
+    </div>
+    <button class="icon-btn" id="menuBtn" aria-label="数据">⋯</button>
+  </header>
+
+  <section class="card punch-card">
+    <div class="times">
+      <div><span>上班</span><b id="tIn">--:--</b></div>
+      <div class="sep"></div>
+      <div><span>下班</span><b id="tOut">--:--</b></div>
+      <div class="sep"></div>
+      <div><span>净工时</span><b id="tNet">--</b></div>
+    </div>
+    <button class="punch" id="punchBtn">
+      <span class="ring"></span>
+      <span class="clock" id="clock">--:--</span>
+      <span class="label" id="punchLabel">上班打卡</span>
+    </button>
+    <p class="tip" id="tip">弹性上班 08:30 – 09:30 · 午休 12:00 – 13:30</p>
+    <div class="progress"><i id="bar"></i></div>
+  </section>
+
+  <section class="card">
+    <div class="cal-head">
+      <button class="icon-btn sm" id="prevM">‹</button>
+      <h2 id="monthLabel">--</h2>
+      <button class="icon-btn sm" id="nextM">›</button>
+    </div>
+    <div class="week-names"><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span><span>日</span></div>
+    <div class="grid" id="grid"></div>
+    <div class="legend">
+      <span><i class="dot ok"></i>达标</span><span><i class="dot short"></i>不足</span>
+      <span><i class="dot ot"></i>加班</span><span><i class="dot leave"></i>请假/调休</span>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2 class="sec-title">本月概览</h2>
+    <div class="stat-row" id="monthStats"></div>
+    <h2 class="sec-title">每周</h2>
+    <div id="weekStats"></div>
+  </section>
+  <p class="foot">数据仅保存在本机 · 离线可用</p>
+</main>
+
+<!-- 编辑日 -->
+<div class="sheet-mask" id="editMask">
+  <div class="sheet">
+    <div class="grab"></div>
+    <h3 id="editTitle">--</h3>
+    <div class="seg" id="typeSeg">
+      <button data-t="work">上班</button><button data-t="leave">请假</button><button data-t="off">调休</button>
+    </div>
+    <div id="timeFields">
+      <label>上班时间<input type="time" id="eIn"></label>
+      <label>下班时间<input type="time" id="eOut"></label>
+      <label class="check"><input type="checkbox" id="eNext">下班在次日凌晨</label>
+      <p class="preview" id="ePreview"></p>
+    </div>
+    <div class="sheet-actions">
+      <button class="ghost danger" id="eClear">清空</button>
+      <button class="ghost" id="eCancel">取消</button>
+      <button class="primary" id="eSave">保存</button>
+    </div>
+  </div>
+</div>
+
+<!-- 数据菜单 -->
+<div class="sheet-mask" id="menuMask">
+  <div class="sheet">
+    <div class="grab"></div>
+    <h3>数据管理</h3>
+    <button class="list-btn" id="csvBtn">📄 导出 CSV 表格</button>
+    <button class="list-btn" id="bakBtn">💾 导出备份 (JSON)</button>
+    <label class="list-btn">📥 从备份恢复<input type="file" id="restoreInput" accept=".json,application/json" hidden></label>
+    <button class="ghost" id="menuClose" style="width:100%;margin-top:8px">关闭</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+<script src="calc.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
