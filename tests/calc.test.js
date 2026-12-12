@@ -27,7 +27,7 @@
   eq('跨午夜 09:00-次日01:00', C.netMinutes(H(9), H(25)), 16 * 60 - 90);
 
   // 加班
-  eq('20:30 整不算加班', C.isOvertime(H(20, 30)), false);
+  eq('20:30 整算加班', C.isOvertime(H(20, 30)), true);
   eq('20:31 算加班', C.isOvertime(H(20, 31)), true);
   eq('次日 00:30 算加班', C.isOvertime(H(24, 30)), true);
   eq('09:31 迟到提示', C.isLate(H(9, 31)), true);

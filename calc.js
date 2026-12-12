@@ -18,7 +18,7 @@
     return outM - inM - lunchDeduct(inM, outM);
   }
 
-  function isOvertime(outM) { return outM != null && outM > OT_AFTER; }
+  function isOvertime(outM) { return outM != null && outM >= OT_AFTER; }
   function isLate(inM) { return inM != null && inM > FLEX_E; }
 
   function pad(n) { return (n < 10 ? '0' : '') + n; }
@@ -41,7 +41,7 @@
     var today = dateKey(now), m = now.getHours() * 60 + now.getMinutes();
     if (m < CUTOFF) {
       var y = addDays(today, -1), yr = records[y];
-      if (yr && yr.in != null && (yr.out == null || yr.out > OT_AFTER) && (!yr.type || yr.type === 'work')) {
+      if (yr && yr.in != null && (yr.out == null || yr.out >= OT_AFTER) && (!yr.type || yr.type === 'work')) {
         return { key: y, field: 'out', minutes: m + 1440 };
       }
     }
