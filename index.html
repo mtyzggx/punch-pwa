@@ -7,7 +7,8 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="小签">
-<meta name="theme-color" content="#f7f3ee">
+<meta name="theme-color" content="#f7f3ee" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1f1d1b" media="(prefers-color-scheme: dark)">
 <title>小签 · 工时</title>
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -93,11 +94,14 @@
     <h3>数据管理</h3>
     <div class="sync-box">
       <div class="sync-head"><span>☁️ GitHub 云同步</span><small id="syncStatus">未配置</small></div>
-      <input id="syncRepo" type="text" placeholder="仓库 (如 mtyzggx/pwa-data)" autocomplete="off" autocapitalize="off">
-      <input id="syncToken" type="password" placeholder="粘贴 GitHub Fine-grained Token" autocomplete="off">
       <div class="sync-btns">
-        <button class="ghost" id="syncSaveBtn">保存配置</button>
+        <button class="ghost" id="syncCfgToggle">配置</button>
         <button class="primary" id="syncNowBtn">立即同步</button>
+      </div>
+      <div class="sync-cfg" id="syncConfig" hidden>
+        <input id="syncRepo" type="text" placeholder="仓库 (如 mtyzggx/pwa-data)" autocomplete="off" autocapitalize="off">
+        <input id="syncToken" type="password" placeholder="粘贴 GitHub Fine-grained Token" autocomplete="off">
+        <button class="primary" id="syncSaveBtn" style="width:100%">保存配置</button>
       </div>
     </div>
     <button class="list-btn" id="csvBtn">📄 导出 CSV 表格</button>

@@ -176,16 +176,35 @@
     var c = sync.getCfg();
     $('syncRepo').value = c.repo;
     $('syncToken').value = c.token;
+    $('syncConfig').hidden = true;
+    $('syncCfgToggle').textContent = sync.isConfigured() ? '修改配置' : '配置';
     updateSyncUI(sync.getStatus());
     $('menuMask').classList.add('show');
   };
   $('menuClose').onclick = closeSheets;
+  $('syncCfgToggle').onclick = function () {
+    var cfgEl = $('syncConfig');
+    cfgEl.hidden = !cfgEl.hidden;
+    $('syncCfgToggle').textContent = cfgEl.hidden ? (sync.isConfigured() ? '修改配置' : '配置') : '收起';
+  };
   $('syncSaveBtn').onclick = function () {
     sync.saveCfg({ repo: $('syncRepo').value, token: $('syncToken').value });
+    $('syncConfig').hidden = true;
+    $('syncCfgToggle').textContent = sync.isConfigured() ? '修改配置' : '配置';
     toast('云同步配置已保存');
   };
   $('syncNowBtn').onclick = function () {
-    sync.saveCfg({ repo: $('syncRepo').value, token: $('syncToken').value });
+    var cfgEl = $('syncConfig');
+    if (!cfgEl.hidden) {
+      sync.saveCfg({ repo: $('syncRepo').value, token: $('syncToken').value });
+      cfgEl.hidden = true;
+      $('syncCfgToggle').textContent = sync.isConfigured() ? '修改配置' : '配置';
+    }
+    if (!sync.isConfigured()) {
+      cfgEl.hidden = false;
+      $('syncCfgToggle').textContent = '收起';
+      return toast('请先填写仓库和 Token');
+    }
     sync.sync('manual').then(function (r) { toast(r.msg); });
   };
 

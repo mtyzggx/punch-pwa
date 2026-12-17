@@ -1,5 +1,5 @@
 // 修改任何静态文件后请递增版本号
-var CACHE = 'punch-v3';
+var CACHE = 'punch-v4';
 var ASSETS = ['./', './index.html', './style.css', './calc.js', './sync.js', './app.js', './manifest.json', './icon.svg', './icon-180.png', './icon-512.png'];
 
 self.addEventListener('install', function (e) {
