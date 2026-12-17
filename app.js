@@ -126,7 +126,7 @@
     $('eIn').value = r.in != null ? C.fmtMin(r.in) : '';
     $('eOut').value = r.out != null ? C.fmtMin(r.out % 1440) : '';
     $('eNext').checked = r.out != null && r.out >= 1440;
-    preview(); $('editMask').classList.add('show');
+    preview(); $('editMask').classList.add('show'); document.body.classList.add('sheet-open');
   }
   function setType(t) {
     editType = t;
@@ -146,7 +146,11 @@
       el.textContent = '净工时 ' + hrs(n) + '（午休扣 ' + C.lunchDeduct(e.in, e.out) + ' 分）' + (C.isOvertime(e.out) ? ' · 加班' : '');
     } else el.textContent = '';
   }
-  function closeSheets() { $('editMask').classList.remove('show'); $('menuMask').classList.remove('show'); }
+  function closeSheets() {
+    $('editMask').classList.remove('show'); $('menuMask').classList.remove('show');
+    document.body.classList.remove('sheet-open');
+    if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+  }
 
   $('grid').addEventListener('click', function (e) { var b = e.target.closest('.day'); if (b && b.dataset.k) openEdit(b.dataset.k); });
   $('typeSeg').addEventListener('click', function (e) { if (e.target.dataset.t) setType(e.target.dataset.t); });
@@ -179,7 +183,7 @@
     $('syncConfig').hidden = true;
     $('syncCfgToggle').textContent = sync.isConfigured() ? '修改配置' : '配置';
     updateSyncUI(sync.getStatus());
-    $('menuMask').classList.add('show');
+    $('menuMask').classList.add('show'); document.body.classList.add('sheet-open');
   };
   $('menuClose').onclick = closeSheets;
   $('syncCfgToggle').onclick = function () {
@@ -253,5 +257,14 @@
   setInterval(renderToday, 15000);
   document.addEventListener('visibilitychange', function () { if (!document.hidden) render(); });
 
-  if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('sw.js');
+  if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+    var hadCtrl = !!navigator.serviceWorker.controller, refreshing = false;
+    navigator.serviceWorker.addEventListener('controllerchange', function () {
+      if (!hadCtrl || refreshing) return;
+      refreshing = true; location.reload();
+    });
+    navigator.serviceWorker.register('sw.js').then(function (reg) {
+      document.addEventListener('visibilitychange', function () { if (!document.hidden) reg.update(); });
+    });
+  }
 })();
