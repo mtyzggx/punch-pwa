@@ -94,6 +94,15 @@ h2{font-size:16px;margin:0;font-weight:600}
 .danger{color:#d48a6a}
 .list-btn{display:block;width:100%;text-align:left;padding:14px;border-radius:14px;background:var(--bg);margin-bottom:8px;font-size:15px}
 .sheet label.list-btn{border:0}
+.sync-box{background:var(--bg);border-radius:16px;padding:12px;margin-bottom:10px}
+.sync-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;font-size:14px;font-weight:600}
+.sync-head small{font-weight:400;color:var(--mute);font-size:12px}
+.sync-box input{width:100%;font:inherit;font-size:14px;color:var(--ink);background:var(--card);border:1px solid var(--line);
+  border-radius:10px;padding:9px 10px;margin-bottom:8px;outline:none;-webkit-user-select:text;user-select:text}
+.sync-box input:focus{border-color:var(--mint)}
+.sync-btns{display:flex;gap:8px}
+.sync-btns button{flex:1;padding:10px;border-radius:12px;font-size:14px}
+.sync-btns .ghost{background:var(--card)}
 .toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 30px);transform:translate(-50%,20px);
   background:rgba(74,69,64,.92);color:#fff;padding:10px 18px;border-radius:20px;font-size:14px;opacity:0;transition:.3s;z-index:20;
   max-width:86vw;text-align:center}

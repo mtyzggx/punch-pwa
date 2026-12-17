@@ -11,6 +11,22 @@
   function hm(m) { return m == null ? '--:--' : C.fmtMin(m); }
   function hrs(m) { return C.fmtHours(m) + 'h'; }
 
+  function updateSyncUI(st) {
+    if ($('syncStatus')) $('syncStatus').textContent = st.text || '未配置';
+    if ($('syncFoot')) $('syncFoot').textContent = st.kind === 'unconfigured' ? '' : ' · 云同步: ' + st.text;
+  }
+
+  var sync = window.CloudSync.create({
+    cfgKey: 'punch.sync.cfg.v1',
+    metaKey: 'punch.sync.meta.v1',
+    defaultRepo: 'mtyzggx/pwa-data',
+    defaultPath: 'punch.json',
+    app: 'punch',
+    getState: function () { return { records: records }; },
+    applyState: function (st) { records = st.records || {}; save(); render(); },
+    onStatus: updateSyncUI
+  });
+
   /* 当前「工作日」：凌晨 05:00 前且前一日仍在上班，则仍显示前一日 */
   function activeKey() {
     var now = new Date(), p = C.resolvePunch(now, records);
@@ -91,7 +107,7 @@
   $('punchBtn').addEventListener('click', function () {
     var p = C.resolvePunch(new Date(), records), r = records[p.key];
     if (!r || (r.type && r.type !== 'work')) r = records[p.key] = { type: 'work' };
-    r[p.field] = p.minutes; save();
+    r[p.field] = p.minutes; save(); sync.markDirty(p.key, false);
     var b = $('punchBtn'); b.classList.remove('pulse'); void b.offsetWidth; b.classList.add('pulse');
     if (navigator.vibrate) navigator.vibrate(15);
     if (p.field === 'in') toast(C.isLate(p.minutes) ? '已打卡 ' + C.fmtMin(p.minutes) + '，稍晚了一点，没关系～' : '上班打卡成功 ' + C.fmtMin(p.minutes) + ' ☀️');
@@ -136,7 +152,7 @@
   $('typeSeg').addEventListener('click', function (e) { if (e.target.dataset.t) setType(e.target.dataset.t); });
   ['eIn', 'eOut', 'eNext'].forEach(function (id) { $(id).addEventListener('input', preview); $(id).addEventListener('change', preview); });
   $('eCancel').onclick = closeSheets;
-  $('eClear').onclick = function () { delete records[editing]; save(); closeSheets(); render(); toast('已清空'); };
+  $('eClear').onclick = function () { delete records[editing]; save(); sync.markDirty(editing, true); closeSheets(); render(); toast('已清空'); };
   $('eSave').onclick = function () {
     if (editType !== 'work') records[editing] = { type: editType };
     else {
@@ -148,16 +164,31 @@
         records[editing] = { type: 'work', in: e.in, out: e.out };
       }
     }
-    save(); closeSheets(); render(); toast('已保存');
+    save(); sync.markDirty(editing, !records[editing]); closeSheets(); render(); toast('已保存');
   };
   [$('editMask'), $('menuMask')].forEach(function (m) { m.addEventListener('click', function (e) { if (e.target === m) closeSheets(); }); });
 
   $('prevM').onclick = function () { view.setMonth(view.getMonth() - 1); renderCal(); };
   $('nextM').onclick = function () { view.setMonth(view.getMonth() + 1); renderCal(); };
 
-  // 数据
-  $('menuBtn').onclick = function () { $('menuMask').classList.add('show'); };
+  // 数据与云同步
+  $('menuBtn').onclick = function () {
+    var c = sync.getCfg();
+    $('syncRepo').value = c.repo;
+    $('syncToken').value = c.token;
+    updateSyncUI(sync.getStatus());
+    $('menuMask').classList.add('show');
+  };
   $('menuClose').onclick = closeSheets;
+  $('syncSaveBtn').onclick = function () {
+    sync.saveCfg({ repo: $('syncRepo').value, token: $('syncToken').value });
+    toast('云同步配置已保存');
+  };
+  $('syncNowBtn').onclick = function () {
+    sync.saveCfg({ repo: $('syncRepo').value, token: $('syncToken').value });
+    sync.sync('manual').then(function (r) { toast(r.msg); });
+  };
+
   function download(name, text, type) {
     var blob = new Blob([text], { type: type }), file;
     try { file = new File([blob], name, { type: type }); } catch (e) {}
@@ -191,7 +222,7 @@
         var d = JSON.parse(rd.result), recs = d.records || d;
         if (typeof recs !== 'object') throw 0;
         if (!confirm('将合并备份中的 ' + Object.keys(recs).length + ' 条记录（同日以备份为准），继续？')) return;
-        Object.assign(records, recs); save(); render(); closeSheets(); toast('恢复成功');
+        Object.assign(records, recs); save(); sync.markAllDirty(Object.keys(recs)); render(); closeSheets(); toast('恢复成功');
       } catch (err) { toast('备份文件无法识别'); }
       e.target.value = '';
     };
@@ -199,8 +230,9 @@
   };
 
   render();
+  updateSyncUI(sync.getStatus());
   setInterval(renderToday, 15000);
   document.addEventListener('visibilitychange', function () { if (!document.hidden) render(); });
 
-  if ('serviceWorker' in navigator) window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js'); });
+  if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('sw.js');
 })();

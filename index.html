@@ -61,7 +61,7 @@
     <h2 class="sec-title">每周</h2>
     <div id="weekStats"></div>
   </section>
-  <p class="foot">数据仅保存在本机 · 离线可用</p>
+  <p class="foot">数据保存在本机 · 离线可用<span id="syncFoot"></span></p>
 </main>
 
 <!-- 编辑日 -->
@@ -91,6 +91,15 @@
   <div class="sheet">
     <div class="grab"></div>
     <h3>数据管理</h3>
+    <div class="sync-box">
+      <div class="sync-head"><span>☁️ GitHub 云同步</span><small id="syncStatus">未配置</small></div>
+      <input id="syncRepo" type="text" placeholder="仓库 (如 mtyzggx/pwa-data)" autocomplete="off" autocapitalize="off">
+      <input id="syncToken" type="password" placeholder="粘贴 GitHub Fine-grained Token" autocomplete="off">
+      <div class="sync-btns">
+        <button class="ghost" id="syncSaveBtn">保存配置</button>
+        <button class="primary" id="syncNowBtn">立即同步</button>
+      </div>
+    </div>
     <button class="list-btn" id="csvBtn">📄 导出 CSV 表格</button>
     <button class="list-btn" id="bakBtn">💾 导出备份 (JSON)</button>
     <label class="list-btn">📥 从备份恢复<input type="file" id="restoreInput" accept=".json,application/json" hidden></label>
@@ -100,6 +109,7 @@
 
 <div class="toast" id="toast"></div>
 <script src="calc.js"></script>
+<script src="sync.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
