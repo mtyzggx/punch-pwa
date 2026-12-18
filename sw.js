@@ -1,5 +1,5 @@
-// 修改任何静态文件后请递增版本号
-var CACHE = 'xiaoqian-v2';
+// 修改任何静态文件后请递增版本号（同步 app.js APP_VERSION: 1.3.0）
+var CACHE = 'xiaoqian-v3';
 var ASSETS = ['./', './index.html', './style.css', './calc.js', './sync.js', './app.js', './manifest.json', './icon.svg', './icon-180.png', './icon-512.png'];
 
 self.addEventListener('install', function (e) {

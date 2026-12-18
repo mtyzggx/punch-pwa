@@ -1,4 +1,5 @@
 (function () {
+  var APP_VERSION = '1.3.0'; // 单一版本来源，发布时递增并同步 sw.js CACHE
   var C = window.Calc, KEY = 'xiaoqian.records.v1';
   var $ = function (id) { return document.getElementById(id); };
   function migrateKey(oldKey, newKey) {
@@ -136,8 +137,6 @@
     mask.classList.add('open');
     void mask.offsetWidth;
     mask.classList.add('show');
-    document.documentElement.classList.add('sheet-open');
-    document.body.classList.add('sheet-open');
   }
   function hideSheet(mask) {
     if (!mask.classList.contains('open') && !mask.classList.contains('show')) return;
@@ -184,8 +183,6 @@
   }
   function closeSheets() {
     hideSheet($('editMask')); hideSheet($('menuMask'));
-    document.documentElement.classList.remove('sheet-open');
-    document.body.classList.remove('sheet-open');
     if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
   }
 
@@ -291,6 +288,7 @@
 
   render();
   updateSyncUI(sync.getStatus());
+  if ($('appVer')) $('appVer').textContent = '小签 v' + APP_VERSION;
   setInterval(renderToday, 15000);
   document.addEventListener('visibilitychange', function () { if (!document.hidden) render(); });
 
