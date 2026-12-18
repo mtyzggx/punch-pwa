@@ -1,6 +1,18 @@
 (function () {
-  var C = window.Calc, KEY = 'punch.records.v1';
+  var C = window.Calc, KEY = 'xiaoqian.records.v1';
   var $ = function (id) { return document.getElementById(id); };
+  function migrateKey(oldKey, newKey) {
+    try {
+      if (localStorage.getItem(newKey) == null) {
+        var oldVal = localStorage.getItem(oldKey);
+        if (oldVal != null) localStorage.setItem(newKey, oldVal);
+      }
+    } catch (e) {}
+  }
+  migrateKey('punch.records.v1', KEY);
+  migrateKey('punch.sync.cfg.v1', 'xiaoqian.sync.cfg.v1');
+  migrateKey('punch.sync.meta.v1', 'xiaoqian.sync.meta.v1');
+
   var records = load();
   var view = new Date(); view.setDate(1);
   var editing = null, editType = 'work';
@@ -17,11 +29,11 @@
   }
 
   var sync = window.CloudSync.create({
-    cfgKey: 'punch.sync.cfg.v1',
-    metaKey: 'punch.sync.meta.v1',
+    cfgKey: 'xiaoqian.sync.cfg.v1',
+    metaKey: 'xiaoqian.sync.meta.v1',
     defaultRepo: 'mtyzggx/pwa-data',
     defaultPath: 'punch.json',
-    app: 'punch',
+    app: 'xiaoqian',
     getState: function () { return { records: records }; },
     applyState: function (st) { records = st.records || {}; save(); render(); },
     onStatus: updateSyncUI
@@ -119,6 +131,30 @@
   });
 
   // 编辑
+  function openSheet(mask) {
+    clearTimeout(mask._closeTimer);
+    mask.classList.add('open');
+    void mask.offsetWidth;
+    mask.classList.add('show');
+    document.documentElement.classList.add('sheet-open');
+    document.body.classList.add('sheet-open');
+  }
+  function hideSheet(mask) {
+    if (!mask.classList.contains('open') && !mask.classList.contains('show')) return;
+    mask.classList.remove('show');
+    clearTimeout(mask._closeTimer);
+    var done = function () {
+      clearTimeout(mask._closeTimer);
+      mask.removeEventListener('transitionend', onEnd);
+      if (!mask.classList.contains('show')) {
+        mask.classList.remove('open');
+        mask.style.cssText = '';
+      }
+    };
+    var onEnd = function (e) { if (e.target === mask) done(); };
+    mask.addEventListener('transitionend', onEnd);
+    mask._closeTimer = setTimeout(done, 320);
+  }
   function openEdit(k) {
     editing = k; var r = records[k] || {}, p = k.split('-');
     $('editTitle').textContent = (+p[1]) + '月' + (+p[2]) + '日';
@@ -126,7 +162,7 @@
     $('eIn').value = r.in != null ? C.fmtMin(r.in) : '';
     $('eOut').value = r.out != null ? C.fmtMin(r.out % 1440) : '';
     $('eNext').checked = r.out != null && r.out >= 1440;
-    preview(); $('editMask').classList.add('show'); document.body.classList.add('sheet-open');
+    preview(); openSheet($('editMask'));
   }
   function setType(t) {
     editType = t;
@@ -147,7 +183,8 @@
     } else el.textContent = '';
   }
   function closeSheets() {
-    $('editMask').classList.remove('show'); $('menuMask').classList.remove('show');
+    hideSheet($('editMask')); hideSheet($('menuMask'));
+    document.documentElement.classList.remove('sheet-open');
     document.body.classList.remove('sheet-open');
     if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
   }
@@ -183,7 +220,7 @@
     $('syncConfig').hidden = true;
     $('syncCfgToggle').textContent = sync.isConfigured() ? '修改配置' : '配置';
     updateSyncUI(sync.getStatus());
-    $('menuMask').classList.add('show'); document.body.classList.add('sheet-open');
+    openSheet($('menuMask'));
   };
   $('menuClose').onclick = closeSheets;
   $('syncCfgToggle').onclick = function () {
@@ -235,7 +272,7 @@
     download('工时_' + stamp() + '.csv', '\ufeff' + rows.map(function (r) { return r.join(','); }).join('\r\n'), 'text/csv');
   };
   $('bakBtn').onclick = function () {
-    download('工时备份_' + stamp() + '.json', JSON.stringify({ app: 'punch', v: 1, records: records }, null, 1), 'application/json');
+    download('工时备份_' + stamp() + '.json', JSON.stringify({ app: 'xiaoqian', v: 1, records: records }, null, 1), 'application/json');
   };
   $('restoreInput').onchange = function (e) {
     var f = e.target.files[0]; if (!f) return;
@@ -258,13 +295,17 @@
   document.addEventListener('visibilitychange', function () { if (!document.hidden) render(); });
 
   if ('serviceWorker' in navigator && location.protocol !== 'file:') {
-    var hadCtrl = !!navigator.serviceWorker.controller, refreshing = false;
-    navigator.serviceWorker.addEventListener('controllerchange', function () {
-      if (!hadCtrl || refreshing) return;
-      refreshing = true; location.reload();
-    });
-    navigator.serviceWorker.register('sw.js').then(function (reg) {
-      document.addEventListener('visibilitychange', function () { if (!document.hidden) reg.update(); });
-    });
+    var registerSW = function () {
+      var hadCtrl = !!navigator.serviceWorker.controller, refreshing = false;
+      navigator.serviceWorker.addEventListener('controllerchange', function () {
+        if (!hadCtrl || refreshing) return;
+        refreshing = true; location.reload();
+      });
+      navigator.serviceWorker.register('sw.js').then(function (reg) {
+        document.addEventListener('visibilitychange', function () { if (!document.hidden) reg.update(); });
+      });
+    };
+    if (document.readyState === 'complete') registerSW();
+    else window.addEventListener('load', registerSW);
   }
 })();

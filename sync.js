@@ -414,9 +414,9 @@
       scheduleAuto();
     }
 
-    // 启动 1.5s 后静默同步（不阻塞首屏秒开）
+    // 启动 3s 后静默同步（不阻塞首屏秒开）
     if (typeof window !== 'undefined') {
-      setTimeout(function () { sync('startup'); }, 1500);
+      setTimeout(function () { sync('startup'); }, 3000);
       document.addEventListener('visibilitychange', function () {
         if (document.hidden) return;
         var m = loadMeta();
